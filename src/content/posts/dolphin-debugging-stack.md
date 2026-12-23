@@ -12,7 +12,7 @@ We can compile *Super Smash Bros. Melee* from source now. We can also open [the 
 
 Those names are good enough for the compiler, but we'd like to know what the code does.
 
-The [`doldecomp/melee`](https://github.com/doldecomp/melee) community spent years reconstructing C source that compiles to the original machine code. We used that work to build [Super Slop Bots](/posts/introducing-super-slop-bots/). Thanks to [everyone who contributed](https://github.com/doldecomp/melee/graphs/contributors).
+The [`doldecomp/melee`](https://github.com/doldecomp/melee) community spent years reconstructing C source that compiles to the original machine code. We used that work and the wonderful [libmelee](https://github.com/vladfi1/libmelee) to help create a high-level API for [Super Slop Bots](/posts/introducing-super-slop-bots/). Thanks to [everyone who contributed](https://github.com/doldecomp/melee/graphs/contributors).
 
 Melee decompilation contributor Mark McCaskey calls one way of figuring out the remaining names "Sudoku-style" reverse engineering. If you know what a function expects as an argument, you've got a clue about the variable passed to it. Follow that variable to its next use and you've got another clue.
 
