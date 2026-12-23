@@ -7,7 +7,7 @@ export async function GET(context) {
 
   return rss({
     title: "LiveMindIO Field Notes",
-    description: "How Twitch chat coaches our Melee bots and how we debug the game in Dolphin.",
+    description: "We build experimental media where viewers help create live experiences in near real time.",
     site: context.site,
     items: posts.map((post) => ({
       title: post.frontmatter.title,
