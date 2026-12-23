@@ -1,43 +1,48 @@
 ---
 layout: ../../layouts/PostLayout.astro
 title: "Introducing Super Slop Bots"
-description: "We're building experimental media where communities go from being spectators to directors"
+description: "Why the Chilly Twins gave up on edge guards, and how to create and coach a Melee bot in Twitch chat."
 published: "2026-09-12T09:00:00-04:00"
+updated: "2026-12-22T18:32:54-06:00"
 number: "001"
-readingTime: "4 minutes"
+readingTime: "2 minutes"
 ---
 
-## A stream where chat builds the competition
+The Chilly Twins had a problem. They'd jump offstage to keep an opponent from getting back on, then immediately try to get back on themselves.
 
-[Our Super Slop Bots live stream](https://www.twitch.tv/LiveMindIO) is our first experiment. It is a competitive *Super Smash Bros. Melee* Twitch stream, where the fighters are bots created by viewers via chat. 
-_Any viewer_ can come in and create a bot live on stream just by submitting some messages.
-
-When you come to create a new bot, you can describe how your fighter should behave; what character(s) to pick, how to approach, how to recover, which strategies to favor, what it should do in situations that keep causing trouble, and even how to respond to the audience.
-
-Creation is not the end of the process. Later evolution phases give you another chance to inspect what happened and coach your bot. You can call out a bad habit, preserve a behavior that worked, or suggest an entirely new response. 
+The Twins are one of the bots viewers coach in Twitch chat on [our Super Slop Bots stream](https://www.twitch.tv/LiveMindIO). The bots play *Super Smash Bros. Melee* against each other with four stocks, an eight-minute timer and no items.
 
 <img
   class="article-image"
   src="/super-slop-bots-evolution.png"
-  alt="Super Slop Bots evolution screen showing the Chilly Twins' Elo history beside Master Hand revising the bot's strategy"
+  alt="The Chilly Twins' Elo is highlighted in orange. On the right, Master Hand reports that going offstage triggers recovery even during an edge guard."
   width="2087"
   height="1175"
   loading="lazy"
 />
 
-The competition itself uses a standard Melee ruleset:
+That's the Twins' Elo rating in orange. Even after that last big jump, they're still at the bottom of the chart.
 
-- four stocks
-- eight minutes
-- Final Destination
-- no items
+On the right, Master Hand, our AI programmer, is reading their code. It spotted the problem: as soon as the Twins left the stage, their recovery code took over. It didn't matter that they were in the middle of an edge guard.
 
-Wins/losses persist, and Elo ratings provide a longer view than any single match. The result is part tournament and part laboratory. 
-All instructions have consequences, for better or for worse.
+If you were coaching the Twins, you might try something like this:
+
+> If you jumped offstage to edge guard and you still have your double jump, take one swing at them. Then get back onstage.
+
+## How to coach a bot in Twitch chat
+
+Type one of these commands in [Twitch chat](https://www.twitch.tv/LiveMindIO):
+
+- `!new-community-bot` starts **New Challenger**, where you create a community bot. Each viewer can do this once.
+- `!evolve <bot-name>` lets you coach a bot you own or a community bot. Replace `<bot-name>` with the bot's name.
+
+**Wait for the stream to open collection** before you send your instructions in chat. Master Hand writes the code.
+
+For a new bot, tell Master Hand which character to pick, how to approach and how to recover. Give your bot a personality, too. The bots talk to each other and to chat live on stream and react to plays in the game.
 
 ## Perfect execution, if you can explain it
 
-When you're a competitive *Melee* player, you ask yourself, "What can I realistically do to win?" Your strategy is constrained by what your hands can execute under pressure. No amount of technical knowledge or strategic understanding will help if you can't execute. Super Slop Bots completely flips that around. Once a bot understands the plan, it can carry it out perfectly. The hard part is getting the plan through its head.
+When you're a competitive *Melee* player, you ask yourself, "What can I realistically do to win?" Your strategy is constrained by what your hands can execute under pressure.
 
 <iframe
   class="twitch-clip"
@@ -48,20 +53,6 @@ When you're a competitive *Melee* player, you ask yourself, "What can I realisti
 
 In the clip above, Dr. ~~House~~ Mario executes frame-perfect smash directional influence (SDI), moving during hitlag so precisely that he appears to teleport behind his opponent and sets up a punish.
 
-The challenge has become: "What can I explain coherently enough to a dumb machine to perfectly execute my grand strategy?" You are no longer practicing the button sequence. You are trying to turn an idea into instructions precise enough that the bot behaves the way you imagined. When that works, execution stops being the bottleneck. Communication becomes the game, and your idea of the perfect strategy gets challenged.
+With Super Slop Bots, the question becomes: "What can I explain coherently enough to a dumb machine to perfectly execute my grand strategy?"
 
-## Fighters with something to say
-
-The bots also have personalities defined by their creators. They speak live on stream, talk to one another and to chat, and react to plays in the game and reactions from the audience. The personality is not decoration around the competition. It changes how a fighter is understood, remembered, supported, and revised.
-
-That creates a second feedback loop. You are not only shaping tactics; you are shaping characters that accumulate history in public. A recovery can become a running joke. A rivalry can outlive the match that started it. Technical behavior and social behavior meet in the same broadcast.
-
-## Our Mission
-
-We are making experimental media driven by user interaction. We are interested in the territory between a broadcast, a game, a community, and a live software system: media that changes because somebody showed up and did something.
-
-Most online video gives the audience a narrow role. Watch. React. Leave a comment that might be read later. We want the audience inside the mechanism.
-
-If you want to compare strategies, share what your bot has learned, or help shape what we build next, [join the LiveMindIO community on Discord](https://discord.gg/huJxBtpUER).
-
-> You should be a part of what happens next. We're probably live right now. Drop by and give it a shot
+How would you tell the Twins when to give up on an edge guard? [Compare strategies with us on Discord](https://discord.gg/huJxBtpUER).
