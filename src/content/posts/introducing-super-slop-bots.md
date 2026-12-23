@@ -5,7 +5,7 @@ description: "Super Slop Bots is a Twitch stream where viewers use chat to creat
 published: "2026-09-12T09:00:00-04:00"
 updated: "2026-12-22T18:32:54-06:00"
 number: "001"
-readingTime: "2 minutes"
+readingTime: "3 minutes"
 ---
 
 On [our Twitch stream](https://www.twitch.tv/LiveMindIO), you can build a *Melee* bot by describing how you want it to play. You pick the character, give it a personality and explain your strategy in chat. Master Hand, our AI programmer, turns those instructions into code live on stream.
@@ -46,7 +46,13 @@ Your bot's personality comes through on commentary. The fighters talk to each ot
 
 ## Perfect execution, if you can explain it
 
-When you're a competitive *Melee* player, you ask yourself, "What can I realistically do to win?" Your strategy is constrained by what your hands can execute under pressure.
+When you're a competitive *Melee* player, you ask yourself, "What can I realistically do to win?" Part of that calculation is what you can get your hands to do.
+
+Take the split second when you get hit. Both fighters freeze briefly on impact. During that freeze, called *hitlag*, you can flick the control stick to shift your fighter a little before you go flying. That's smash directional influence (SDI).
+
+You can get several of those little shifts out of a single hit. To move right, for instance, try alternating between up-right and down-right with your thumb every sixtieth of a second.
+
+Now watch which side of his opponent Dr. ~~House~~ Mario ends up on when he gets hit.
 
 <iframe
   class="twitch-clip"
@@ -55,7 +61,9 @@ When you're a competitive *Melee* player, you ask yourself, "What can I realisti
   allowfullscreen>
 </iframe>
 
-In the clip above, Dr. ~~House~~ Mario executes frame-perfect smash directional influence (SDI), moving during hitlag so precisely that he appears to teleport behind his opponent and sets up a punish.
+Doc's SDI is frame-perfect. Those little shifts add up so fast he practically teleports behind his opponent, right where he can hit back.
+
+Since the bot can handle the stick inputs, you might be tempted to tell Doc to *always* SDI through his opponent. But if his opponent is standing at the ledge with their back to the drop, you've just told Doc to head offstage.
 
 With Super Slop Bots, the question becomes: "What can I explain coherently enough to a dumb machine to perfectly execute my grand strategy?"
 
