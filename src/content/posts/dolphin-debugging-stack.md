@@ -3,7 +3,7 @@ layout: ../../layouts/PostLayout.astro
 title: "Debugging Melee after the matching decompilation"
 description: "Pause Melee in its frame loop and inspect the game's local variables in VS Code or Neovim with our Dolphin fork."
 published: "2026-09-12T11:00:00-04:00"
-updated: "2026-12-22T20:18:00-06:00"
+updated: "2026-12-22T20:35:19-06:00"
 number: "002"
 readingTime: "7 minutes"
 ---
@@ -53,13 +53,46 @@ ninja
 
 Open `src/melee/gm/gmscene.c` in your editor. Find `HSD_GObj_RunProcs();` in `gm_801A4D34`. That's line 347 in `cf1955f`. Use the statement if the line numbers have shifted in your checkout. We hit this breakpoint without pressing a button or getting into a match.
 
-When Dolphin stops there, look for `gm_801A4D34` at the top of the call stack. The inner loop starts at `i = 0` and runs while `i < pad_queue_count`. On our first stop, `i` was 0 and `pad_queue_count` was 1.
+Here's our first pass through the loop in Neovim with Dolphin running headless on Linux. Click any screenshot to open it at full size.
 
-Expand `temp_r25` in the locals. Step over `HSD_GObj_RunProcs();`, then keep stepping until you reach `HSD_PerfSetCPUTime();`. Here's what we saw on the first pass in a headless Linux run:
+**Line 347 — Call stack.** The arrow points to `gm_801A4D34` at the top of the stack. We're about to call `HSD_GObj_RunProcs()`. At this stop, both counters were 0.
 
-- **Line 347**, before the call: both counters were 0.
-- **Line 351**, before the extra checks: `unk_0` was 1 and `unk_8` was still 0.
-- **Line 356**, after both updates: both counters were 1.
+<a href="/melee-frame-loop-call-stack.png">
+  <img
+    class="article-image"
+    src="/melee-frame-loop-call-stack.png"
+    alt="Neovim paused on HSD_GObj_RunProcs() with gm_801A4D34 selected at gmscene.c:347 in the PowerPC call stack."
+    width="1458"
+    height="1120"
+    loading="lazy"
+  />
+</a>
+
+**Line 351 — Locals.** Step over the call and keep stepping until you reach the extra checks for `unk_8`. The inner loop runs while `i < pad_queue_count`. Here, `i` is 0 and `pad_queue_count` is 1. Expand `temp_r25` and compare the highlighted fields. `unk_0` is already 1, but `unk_8` is still 0.
+
+<a href="/melee-frame-loop-locals.png">
+  <img
+    class="article-image"
+    src="/melee-frame-loop-locals.png"
+    alt="At line 351, Locals shows temp_r25 expanded. The highlighted fields are unk_0 = 1 and unk_8 = 0."
+    width="1458"
+    height="1120"
+    loading="lazy"
+  />
+</a>
+
+**Line 356 — Locals and globals.** Step to `HSD_PerfSetCPUTime();`. Both counters now read 1. Below them, we've brought `DbLevel` to the top of **Globals** so you can see the value the game will check on the next line. It's [`DbLKind_Master` (0), below `DbLKind_DebugRom` (3)](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/db/db.h#L10-L16).
+
+<a href="/melee-frame-loop-globals.png">
+  <img
+    class="article-image"
+    src="/melee-frame-loop-globals.png"
+    alt="At line 356, unk_0 and unk_8 both read 1. Globals shows DbLevel as DbLKind_Master, and the source shows the comparison on line 357."
+    width="1458"
+    height="1120"
+    loading="lazy"
+  />
+</a>
 
 If we'd stopped at line 351, we might have thought `unk_8` skipped a tick. It just hadn't had its turn yet. To catch a skipped tick, compare each counter before the call and **after both checks**.
 
