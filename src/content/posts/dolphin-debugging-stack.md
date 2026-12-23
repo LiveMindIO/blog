@@ -1,71 +1,55 @@
 ---
 layout: ../../layouts/PostLayout.astro
 title: "Debugging Melee after the matching decompilation"
-description: "How Melee's matching decompilation, our Dolphin fork, DAP clients, and MCP open new paths into reverse engineering."
+description: "Pause Melee in its frame loop and inspect the game's local variables in VS Code or Neovim with our Dolphin fork."
 published: "2026-09-12T11:00:00-04:00"
-updated: "2026-10-05T10:58:56-05:00"
+updated: "2026-12-22T18:36:00-06:00"
 number: "002"
-readingTime: "7 minutes"
+readingTime: "6 minutes"
 ---
 
-After years of work, the [`doldecomp/melee`](https://github.com/doldecomp/melee) community has completed a matching decompilation of *Super Smash Bros. Melee*. The reconstructed source now compiles to the original machine code. That is an enormous milestone, and it gives people a foundation for reading, building, and studying the game.
+We can compile *Super Smash Bros. Melee* from source now. We can also open [the game's scene loop](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/gm/gmscene.c#L271-L347) and find a function called `gm_801A4D34` with a local variable called `temp_r25`.
 
-A matching decompilation is not the same as a complete understanding of the game. There are still functions with placeholder names, structures whose purpose is unclear, and systems whose behavior needs to be observed while Melee is running. Finishing the match opens the next stage of reverse engineering: explaining what all that recovered code means.
+Those names are good enough for the compiler. We'd like to know what the code does.
 
-The decompilation helped make Super Slop Bots possible. We built on the source and knowledge its contributors recovered. The debugger stack in this post is our contribution back: a way for more people to connect that source to the running game, test ideas, and replace guesses with evidence.
+The [`doldecomp/melee`](https://github.com/doldecomp/melee) community spent years reconstructing C source that compiles to the original machine code. We used that work to build [Super Slop Bots](/posts/introducing-super-slop-bots/). Thanks to [everyone who contributed](https://github.com/doldecomp/melee/graphs/contributors).
 
-## From matching code to understanding it
+Melee decompilation contributor Mark McCaskey calls one way of figuring out the remaining names "Sudoku-style" reverse engineering. If you know what a function expects as an argument, you've got a clue about the variable passed to it. Follow that variable to its next use and you've got another clue.
 
-Much of reverse engineering happens by reading. You compare an unknown function with code that is already understood, follow the data moving through it, infer its role, and improve its names. Melee decompilation contributor Mark McCaskey calls this "Sudoku-style" reverse engineering: every known relationship gives you another constraint.
+Sometimes all you've got is a bunch of unknown functions calling each other. That's when we'd like to stop the game on a line of C and look around.
 
-Sometimes the surrounding code is also unknown, or a value only makes sense in motion. Then you need to run the game and observe it. Mainline Dolphin includes useful debugging tools and can load a symbol map, but it does not provide the source-level workflow people expect from a modern editor.
+## Debugging with dolphins and ELFs
 
-Our [`dolphin-dap`](https://github.com/LiveMindIO/dolphin-dap) fork of Dolphin adds support for debugging an ELF with its DWARF information and exposes Dolphin's PowerPC debugger through the Debug Adapter Protocol. You can stop Melee on a source line and inspect local variables, global state, structures, PowerPC registers, and the call stack that led there. Those views use the types and names recovered by the Melee decompilation community.
+To debug a game from 2001 like it's 2026, you need three things:
 
-## How the stack fits together
-
-Source-level debugging requires three pieces:
-
-1. **A debug ELF.** Building [`doldecomp/melee`](https://github.com/doldecomp/melee) with symbols produces an executable that contains the game and debugging metadata. That metadata connects machine-code addresses to source lines, variables, and structure definitions.
-2. **A DAP server.** DAP, the Debug Adapter Protocol, is a common language between debuggers and development tools. The server built into our `dolphin-dap` fork can inspect Melee's emulated execution and answer DAP requests.
-3. **A DAP client.** The client is the interface used to pause, resume, step, set breakpoints, and inspect state. We maintain separate client repositories for [VS Code](https://github.com/LiveMindIO/dolphin-dap-vscode), [Neovim](https://github.com/LiveMindIO/dolphin-dap-nvim), and [MCP clients](https://github.com/LiveMindIO/dolphin-dap-mcp). None of these clients is bundled into the `dolphin-dap` fork.
-
-The matching decompilation is essential here. Earlier builds could provide symbols or partial source information, but the current project can produce a debug ELF in which the executed code and its debugging information agree across the game. Congratulations to the Melee decompilation project on reaching that point, and thank you to every [`doldecomp/melee` contributor](https://github.com/doldecomp/melee/graphs/contributors). This work depends on theirs.
-
-## What Dolphin DAP can inspect
-
-The DAP server lives beside Dolphin's PowerPC debugger, where it can inspect emulated execution, memory, symbols, and source information. It supports the tools people expect from a source debugger:
-
-- pause, continue, restart, and step through code
-- breakpoints on source lines, instructions, and memory
-- call stacks and PowerPC registers
-- local and global variables, structures, pointers, and arrays
-- expression evaluation, memory access, source retrieval, and disassembly
-
-It also provides game-oriented tools such as live memory watches, frozen values, memory scans, pointer-chain resolution, free-memory searches, PowerPC code injection, and detours. These are sharp tools. Reading memory observes the game; freezing, writing, injecting, or detouring changes it and can invalidate an experiment.
+1. **A debug ELF.** This is a build of Melee with DWARF debugging information. It tells Dolphin which instructions correspond to each source line and where to find the variables.
+2. **A DAP server.** Mainline Dolphin can already load a symbol map. In [our fork](https://github.com/LiveMindIO/dolphin-dap), we added support for reading the ELF's debug information and talking to Dolphin's PowerPC debugger over the Debug Adapter Protocol (DAP).
+3. **A DAP client.** Install our [VS Code extension](https://github.com/LiveMindIO/dolphin-dap-vscode#installation) or [Neovim plugin](https://github.com/LiveMindIO/dolphin-dap-nvim#installation) separately. When you click beside a line of C, the client asks Dolphin to stop when the emulated CPU reaches that code.
 
 ## Build a debuggable Melee ELF
 
-First follow the decompilation project's [getting-started guide](https://github.com/doldecomp/melee/blob/master/docs/getting_started.md) to prepare the repository and the required files from your own copy of Melee.
+Build [our Dolphin fork](https://github.com/LiveMindIO/dolphin-dap/blob/master/Tools/dap/README.md) for either editor. The examples below use the NoGUI build, which can still open a game window.
 
-Configure a debug build. `--debug` enables symbols and disables optimization for normal source builds; some files retain optimization for compatibility.
+Install the [Melee build dependencies](https://github.com/doldecomp/melee#dependencies) and [clone the repository](https://github.com/doldecomp/melee#building). You'll need your own US 1.02 copy of Melee. In Dolphin, open **Properties → Filesystem** for the ISO. Right-click **Disc - GALE01**, choose **Extract System Data** and select `orig/GALE01` in the Melee checkout. Check that `orig/GALE01/main.dol` is there.
+
+Instead of the normal build, run this from the Melee checkout root (use `python` if that's your Python command on Windows):
 
 ```sh
 python3 configure.py --debug
 ninja
 ```
 
-This produces `build/GALE01/main.elf`. With executable replacement enabled below, Dolphin boots your ISO through its normal disc bootstrap, then replaces the disc executable with this ELF. That keeps the executed code aligned with its debugging information while retaining the game's disc files.
+`--debug` adds symbols and disables most optimizations. Some files still need optimization for compatibility. The result, `build/GALE01/main.elf`, can differ from the retail executable. That's why both configurations below tell Dolphin to boot the ISO and replace its executable with the ELF. The game still loads its files from the disc image.
 
-## Start with VS Code
+## A breakpoint in the frame loop
 
-If you are unfamiliar with debuggers, start with VS Code and our [`dolphin-dap-vscode`](https://github.com/LiveMindIO/dolphin-dap-vscode) extension. Its Run and Debug view keeps source code, variables, the call stack, and breakpoints visible alongside controls for pausing and stepping.
+Open `src/melee/gm/gmscene.c` in your editor. Find `HSD_GObj_RunProcs();` in `gm_801A4D34`. The game calls it in a loop, so you don't need to time a button press or get into a match.
 
-Build our Dolphin fork using the [`dolphin-dap` server guide](https://github.com/LiveMindIO/dolphin-dap/blob/master/Tools/dap/README.md), then follow the [VS Code extension installation instructions](https://github.com/LiveMindIO/dolphin-dap-vscode#installation).
+When Dolphin stops there, look for `gm_801A4D34` at the top of the call stack. The loop runs while `i < pad_queue_count`, so you should see a positive `pad_queue_count` in the locals. Expand `temp_r25` to inspect the structure it points to. Even with the game paused, you'll still have to figure out what fields like `unk_C` mean.
 
-### Managed launch on Linux or Windows
+## Launch from VS Code on Linux or Windows
 
-With extension version 0.3.0 or newer, add this `.vscode/launch.json` to the Melee checkout:
+Open the Melee checkout as a trusted workspace in VS Code. With extension version 0.3.0 or newer, add this `.vscode/launch.json`:
 
 ```json
 {
@@ -86,11 +70,14 @@ With extension version 0.3.0 or newer, add this `.vscode/launch.json` to the Mel
 }
 ```
 
-Replace the Dolphin and ISO paths, then select **Debug Melee** in Run and Debug. The extension starts Dolphin and connects the debugger. See the [plugin documentation](https://github.com/LiveMindIO/dolphin-dap-vscode#configuration) for platform settings and troubleshooting.
+Replace the Dolphin and ISO paths. On Windows use `DolphinNoGUI.exe` for `dolphin` and add `"platform": "win32"`.
 
-On Windows, use your built `DolphinNoGUI.exe` as `dolphin` and add `"platform": "win32"`. The JSON above uses Linux's executable name.
+1. Click beside `HSD_GObj_RunProcs();` to set your breakpoint. Start **Debug Melee** in **Run and Debug**.
+2. Click **Continue** at the startup stop. It's normal to see disassembly here.
+3. At the breakpoint, check **Call Stack** and **Variables → Locals**. **Step Over** runs the call. **Continue** should bring you right back to it on another iteration.
+4. Click the breakpoint again to remove it before trying to play. Click **Stop** to end the session.
 
-For a first test, open a source file from this Melee checkout and click beside an executable line number to set a breakpoint. Start **Debug Melee**, then click **Continue** from the initial startup stop. Perform the game action that reaches your breakpoint. When it stops, use **Step Over** and inspect **Variables** and **Call Stack**. Click **Stop** when finished. Startup disassembly is normal before reaching source with debug information; an unverified breakpoint may indicate a non-executable line or a mismatched ELF.
+If the launch fails, check **Output → Dolphin DAP** and the [extension configuration](https://github.com/LiveMindIO/dolphin-dap-vscode#configuration). If the breakpoint stays unverified, check that `sourcePaths` points to the checkout you built with `--debug`.
 
 Both editor plugins enable core debugging automatically with `Dolphin.Interface.DebugModeEnabled=True`. Managed launches use TCP; manual attachment requires you to start Dolphin with core debugging enabled and a matching port or socket. A DAP endpoint alone does not enable breakpoint checks.
 
@@ -129,22 +116,23 @@ return {
 }
 ```
 
-Run `:DapContinue` and select **Dolphin launch nogui (video, …)** to see the game window, or **Dolphin launch headless** for no window. The Qt launch requires the separate `dolphin-emu` binary. Source roots must match your checkout; older Melee revisions may use `extern/dolphin/src` instead of `libs/dolphin/src`. See the [Neovim plugin documentation](https://github.com/LiveMindIO/dolphin-dap-nvim#configuration) for installation, configuration options, and manual attachment.
+On Windows, set `dolphin` to `DolphinNoGUI.exe` and add `platform = "win32"`. For Qt, set `dolphin_gui` to the separate `dolphin-emu` binary. Check your source paths: older Melee revisions may use `extern/dolphin/src` instead of `libs/dolphin/src`. See the [plugin configuration](https://github.com/LiveMindIO/dolphin-dap-nvim#configuration) for manual attachment.
 
-Before launching, open a source file and run `:DapToggleBreakpoint` on an executable line. Continue past the startup stop with `:DapContinue`, then trigger that code in the game. Use `:DapStepOver` to step, inspect **Scopes** and **Stacks** with `nvim-dap-ui`, and run `:DapDisconnect` when finished. On Windows, configure `DolphinNoGUI.exe` and `platform = "win32"`; set `dolphin_gui` explicitly if using Qt.
+1. In `gmscene.c`, put the cursor on `HSD_GObj_RunProcs();` and run `:DapToggleBreakpoint`.
+2. Run `:DapContinue` and select **Dolphin launch nogui (video, …)** for a game window or **Dolphin launch headless** for no window.
+3. Run `:DapContinue` again to get past startup. If you use `nvim-dap-ui`, look in **Stacks** and **Scopes → Locals** at the breakpoint.
+4. Run `:DapStepOver`, then `:DapContinue` to hit the breakpoint again. Remove it with `:DapToggleBreakpoint` and end the session with `:DapDisconnect`.
 
-## AI can assist, not decide
+## Does this function run when a fighter lands?
 
-[`dolphin-dap-mcp`](https://github.com/LiveMindIO/dolphin-dap-mcp) is a separate MCP server that lets a compatible AI client use the debugger. Follow its README to install and connect it. Once connected, an agent can set a breakpoint, inspect a stack, read variables or memory, disassemble code, and gather evidence about what the game is doing.
+Suppose you're trying to name a function. You set a breakpoint, jump, land and hit it. Before you put "landing" in the name, try standing still. Does it fire then too?
 
-This lets an agent test a guess instead of only reasoning from source code. It can also repeat a long sequence of debugger operations and record what happened. That does **not** make its conclusions correct.
+Our separate [`dolphin-dap-mcp` server](https://github.com/LiveMindIO/dolphin-dap-mcp) lets an AI agent repeat debugger operations for you. Ask it to record the call stack and local variables for both cases. Check the raw output against the source and reproduce the stops yourself. An agent can mistake a function that runs every frame for one that handles a landing.
 
-Nothing produced by an AI agent should be taken at face value. An AI can misread a value, confuse correlation with cause, invent a confident explanation, or modify the running game in a way that invalidates its own result. AI-generated findings need at least as much scrutiny as human-generated findings, and often more. Check the source, reproduce the steps, inspect the raw debugger output, and ask whether the evidence supports the claim.
+For that experiment, stick to reading state. You can inspect PowerPC registers, watch a memory address or step through the disassembly. Freezing values, writing memory, injecting PowerPC code and installing detours all change the game you're trying to observe. The [server guide](https://github.com/LiveMindIO/dolphin-dap/blob/master/Tools/dap/README.md) covers the full set of tools.
 
 ## Help identify the unknowns
 
-You do not need to be a professional programmer to help. Choose one small part of Melee that interests you and ask a question you can observe: When does this function run? Which value changes when a character lands? Does the same path execute for every fighter?
-
-Set a breakpoint, perform one controlled action, and record what happened. Change one condition and repeat it. Useful evidence can be as simple as confirming when a function runs, connecting a value to an on-screen action, or writing reproduction steps that somebody else can verify. A careful observation is more valuable than a clever guess.
+You can help even if you don't write C. Try the same jump with another fighter. Record which breakpoints you hit and what changed.
 
 Before renaming code or changing a structure, search the source to see what is already known. Bring questions and uncertain findings to the `#smash-bros-melee` channel in the [GameCube/Wii Decompilation Discord](https://discord.gg/hKx3FJJgrV), where contributors coordinate this kind of investigation. When the evidence is ready for a code contribution, follow the project's [contributing guidelines](https://github.com/doldecomp/melee/blob/master/.github/CONTRIBUTING.md). Include the source location, build revision, breakpoint or address, exact steps, observations, and anything that remains uncertain so another contributor can reproduce your work.
