@@ -10,9 +10,11 @@ readingTime: "2 minutes"
 
 On [our Twitch stream](https://www.twitch.tv/LiveMindIO), you can build a *Melee* bot by describing how you want it to play. You pick the character, give it a personality and explain your strategy in chat. Master Hand, our AI programmer, turns those instructions into code live on stream.
 
-Then you get to see how well your plan holds up against somebody else's bot. Each match starts with four stocks, an eight-minute timer and no items. Between matches, you can coach your bot through the parts that went wrong.
+The bots play each other using standard *Melee* tournament settings: four stocks apiece, eight minutes and no items.
 
-Take the Chilly Twins. They'd jump offstage to keep an opponent from getting back on, then immediately try to get back on themselves.
+Between matches, you can point out a bad habit in chat and tell Master Hand what your bot should do instead.
+
+Take the Chilly Twins. They'd jump offstage to knock an opponent away from the ledge, then turn right back around without ever taking a swing.
 
 <img
   class="article-image"
@@ -25,7 +27,7 @@ Take the Chilly Twins. They'd jump offstage to keep an opponent from getting bac
 
 That's the Twins' Elo rating in orange. Even after that last big jump, they're still at the bottom of the chart.
 
-On the right, Master Hand spotted the problem in their code. As soon as the Twins left the stage, their recovery code took over. It didn't matter that they were in the middle of an edge guard.
+On the right, Master Hand spotted the problem in their code. As soon as the Twins left the stage, their recovery code took over and cut the edge guard short.
 
 If you were coaching the Twins, you might try something like this:
 
