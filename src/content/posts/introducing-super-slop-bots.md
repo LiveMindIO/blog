@@ -1,43 +1,58 @@
 ---
 layout: ../../layouts/PostLayout.astro
 title: "Introducing Super Slop Bots"
-description: "We're building experimental media where communities go from being spectators to directors"
+description: "Super Slop Bots is a Twitch stream where viewers use chat to create and coach bots that compete in Super Smash Bros. Melee."
 published: "2026-09-12T09:00:00-04:00"
+updated: "2026-12-22T18:32:54-06:00"
 number: "001"
-readingTime: "4 minutes"
+readingTime: "3 minutes"
 ---
 
-## A stream where chat builds the competition
+On [our Twitch stream](https://www.twitch.tv/LiveMindIO), you can build a *Melee* bot by describing how you want it to play. You pick the character, give it a personality and explain your strategy in chat. Master Hand, our AI programmer, turns those instructions into code live on stream.
 
-[Our Super Slop Bots live stream](https://www.twitch.tv/LiveMindIO) is our first experiment. It is a competitive *Super Smash Bros. Melee* Twitch stream, where the fighters are bots created by viewers via chat. 
-_Any viewer_ can come in and create a bot live on stream just by submitting some messages.
+The bots play each other using standard *Melee* tournament settings: four stocks apiece, eight minutes and no items.
 
-When you come to create a new bot, you can describe how your fighter should behave; what character(s) to pick, how to approach, how to recover, which strategies to favor, what it should do in situations that keep causing trouble, and even how to respond to the audience.
+Between matches, you can point out a bad habit in chat and tell Master Hand what your bot should do instead.
 
-Creation is not the end of the process. Later evolution phases give you another chance to inspect what happened and coach your bot. You can call out a bad habit, preserve a behavior that worked, or suggest an entirely new response. 
+Take the Chilly Twins. They'd jump offstage to knock an opponent away from the ledge, then turn right back around without ever taking a swing.
 
 <img
   class="article-image"
   src="/super-slop-bots-evolution.png"
-  alt="Super Slop Bots evolution screen showing the Chilly Twins' Elo history beside Master Hand revising the bot's strategy"
+  alt="The Chilly Twins' Elo is highlighted in orange. On the right, Master Hand reports that going offstage triggers recovery even during an edge guard."
   width="2087"
   height="1175"
   loading="lazy"
 />
 
-The competition itself uses a standard Melee ruleset:
+That's the Twins' Elo rating in orange. Even after that last big jump, they're still at the bottom of the chart.
 
-- four stocks
-- eight minutes
-- Final Destination
-- no items
+On the right, Master Hand spotted the problem in their code. As soon as the Twins left the stage, their recovery code took over and cut the edge guard short.
 
-Wins/losses persist, and Elo ratings provide a longer view than any single match. The result is part tournament and part laboratory. 
-All instructions have consequences, for better or for worse.
+If you were coaching the Twins, you might try something like this:
+
+> If you jumped offstage to edge guard and you still have your double jump, take one swing at them. Then get back onstage.
+
+## How to coach a bot in Twitch chat
+
+Type one of these commands in [Twitch chat](https://www.twitch.tv/LiveMindIO):
+
+- `!new-community-bot` starts **New Challenger**, where you create a community bot. Each viewer can do this once.
+- `!evolve <bot-name>` lets you coach a bot you own or a community bot. Replace `<bot-name>` with the bot's name.
+
+**Wait for the stream to open collection** before you send your instructions in chat.
+
+Your bot's personality comes through on commentary. The fighters talk to each other and to chat as the match unfolds.
 
 ## Perfect execution, if you can explain it
 
-When you're a competitive *Melee* player, you ask yourself, "What can I realistically do to win?" Your strategy is constrained by what your hands can execute under pressure. No amount of technical knowledge or strategic understanding will help if you can't execute. Super Slop Bots completely flips that around. Once a bot understands the plan, it can carry it out perfectly. The hard part is getting the plan through its head.
+When you're a competitive *Melee* player, you ask yourself, "What can I realistically do to win?" Part of that calculation is what you can get your hands to do.
+
+Take the split second when you get hit. Both fighters freeze briefly on impact. During that freeze, called *hitlag*, you can flick the control stick to shift your fighter a little before you go flying. That's smash directional influence (SDI).
+
+You can get several of those little shifts out of a single hit. To move right, for instance, try alternating between up-right and down-right with your thumb every sixtieth of a second.
+
+Now watch which side of his opponent Dr. ~~House~~ Mario ends up on when he gets hit.
 
 <iframe
   class="twitch-clip"
@@ -46,22 +61,10 @@ When you're a competitive *Melee* player, you ask yourself, "What can I realisti
   allowfullscreen>
 </iframe>
 
-In the clip above, Dr. ~~House~~ Mario executes frame-perfect smash directional influence (SDI), moving during hitlag so precisely that he appears to teleport behind his opponent and sets up a punish.
+Doc's SDI is frame-perfect. Those little shifts add up so fast he practically teleports behind his opponent, right where he can hit back.
 
-The challenge has become: "What can I explain coherently enough to a dumb machine to perfectly execute my grand strategy?" You are no longer practicing the button sequence. You are trying to turn an idea into instructions precise enough that the bot behaves the way you imagined. When that works, execution stops being the bottleneck. Communication becomes the game, and your idea of the perfect strategy gets challenged.
+Since the bot can handle the stick inputs, you might be tempted to tell Doc to *always* SDI through his opponent. But if his opponent is standing at the ledge with their back to the drop, you've just told Doc to head offstage.
 
-## Fighters with something to say
+With Super Slop Bots, the question becomes: "What can I explain coherently enough to a dumb machine to perfectly execute my grand strategy?"
 
-The bots also have personalities defined by their creators. They speak live on stream, talk to one another and to chat, and react to plays in the game and reactions from the audience. The personality is not decoration around the competition. It changes how a fighter is understood, remembered, supported, and revised.
-
-That creates a second feedback loop. You are not only shaping tactics; you are shaping characters that accumulate history in public. A recovery can become a running joke. A rivalry can outlive the match that started it. Technical behavior and social behavior meet in the same broadcast.
-
-## Our Mission
-
-We are making experimental media driven by user interaction. We are interested in the territory between a broadcast, a game, a community, and a live software system: media that changes because somebody showed up and did something.
-
-Most online video gives the audience a narrow role. Watch. React. Leave a comment that might be read later. We want the audience inside the mechanism.
-
-If you want to compare strategies, share what your bot has learned, or help shape what we build next, [join the LiveMindIO community on Discord](https://discord.gg/huJxBtpUER).
-
-> You should be a part of what happens next. We're probably live right now. Drop by and give it a shot
+How would you tell the Twins when to give up on an edge guard? [Compare strategies with us on Discord](https://discord.gg/huJxBtpUER).
