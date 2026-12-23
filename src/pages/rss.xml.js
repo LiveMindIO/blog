@@ -4,7 +4,7 @@ import { posts } from "../posts";
 export async function GET(context) {
   return rss({
     title: "LiveMindIO Field Notes",
-    description: "Field notes on experimental media, audience interaction, and the systems behind them.",
+    description: "We build experimental media where viewers help create live experiences in near real time.",
     site: context.site,
     items: posts.map((post) => ({
       title: post.frontmatter.title,

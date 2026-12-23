@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title = "LiveMindIO Field Notes",
-  description = "Field notes on experimental media, audience interaction, and the systems behind them.",
+  description = "We build experimental media where viewers help create live experiences in near real time.",
   image = "/social-card.svg",
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -81,8 +81,8 @@ const sidebarPosts = [...posts].reverse();
         </div>
         <footer class="site-footer">
           <div class="content-shell footer-grid">
-            <p><strong>LiveMindIO</strong><br />Experimental media shaped by its audience.</p>
-            <p class="post-meta">Built in public.<br />Observed in production.</p>
+            <p><strong>LiveMindIO Field Notes</strong></p>
+            <p class="post-meta"><a href="/rss.xml">Subscribe via RSS</a></p>
           </div>
         </footer>
       </div>
