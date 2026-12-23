@@ -8,15 +8,21 @@ number: "002"
 readingTime: "6 minutes"
 ---
 
-We can compile *Super Smash Bros. Melee* from source now. We can also open [the game's scene loop](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/gm/gmscene.c#L271-L347) and find a function called `gm_801A4D34` with a local variable called `temp_r25`.
+After years of work, the [`doldecomp/melee`](https://github.com/doldecomp/melee) community has completed a matching decompilation of *Super Smash Bros. Melee*. You can compile the C code they wrote and get the same machine code that shipped on the GameCube disc.
 
-Those names are good enough for the compiler, but we'd like to know what the code does.
+We used that work and the wonderful [libmelee](https://github.com/vladfi1/libmelee) to help create a high-level API for [Super Slop Bots](/posts/introducing-super-slop-bots/). We owe [everyone who contributed](https://github.com/doldecomp/melee/graphs/contributors) a big thank you. Our contribution back is a debugger for the work that comes after the match.
 
-The [`doldecomp/melee`](https://github.com/doldecomp/melee) community spent years reconstructing C source that compiles to the original machine code. We used that work and the wonderful [libmelee](https://github.com/vladfi1/libmelee) to help create a high-level API for [Super Slop Bots](/posts/introducing-super-slop-bots/). Thanks to [everyone who contributed](https://github.com/doldecomp/melee/graphs/contributors).
+So what's left to figure out if the code already matches?
 
-Melee decompilation contributor Mark McCaskey calls one way of figuring out the remaining names "Sudoku-style" reverse engineering. If you know what a function expects as an argument, you've got a clue about the variable passed to it. Follow that variable to its next use and you've got another clue.
+Take a look at [the game's scene loop](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/gm/gmscene.c#L271-L355). There's a function called `gm_801A4D34` with a local variable called `temp_r25`. Those names are good enough for the compiler, but we'd like to know what the code does.
 
-Sometimes all you've got is a bunch of unknown functions calling each other. That's when we'd like to stop the game on a line of C and look around.
+Let's try what Melee decompilation contributor Mark McCaskey calls "Sudoku-style" reverse engineering. Even if we don't know what `temp_r25` points to, we can pick up clues from how the game uses it.
+
+Follow `temp_r25` through the loop and you'll find two fields, `unk_0` and `unk_8`. Both start at zero. Just after `HSD_GObj_RunProcs();`, you'll see the game add one to each under slightly different conditions. Looks like we've got a pair of counters.
+
+Why two? The game makes a couple of extra checks before it increments `unk_8`. One of them is a call to `lb_80019A30(0)`, which clears that right up.
+
+With our Dolphin fork, we can pause *Melee* just before it updates those counters and step through the checks in our editor. Now we've got a question we can test: when does `unk_0` tick up while `unk_8` stays put?
 
 ## Debugging with dolphins and ELFs
 
@@ -45,7 +51,9 @@ ninja
 
 Open `src/melee/gm/gmscene.c` in your editor. Find `HSD_GObj_RunProcs();` in `gm_801A4D34`. The game calls it in a loop, so you don't need to time a button press or get into a match.
 
-When Dolphin stops there, look for `gm_801A4D34` at the top of the call stack. The loop runs while `i < pad_queue_count`, so you should see a positive `pad_queue_count` in the locals. Expand `temp_r25` to inspect the structure it points to. Even with the game paused, you'll still have to figure out what fields like `unk_C` mean.
+When Dolphin stops there, look for `gm_801A4D34` at the top of the call stack. The loop runs while `i < pad_queue_count`, so you should see a positive `pad_queue_count` in the locals.
+
+Expand `temp_r25` and note the values of `unk_0` and `unk_8`. Continue to the next stop and compare them. To see how the game decides which counters to update, step over `HSD_GObj_RunProcs();` and keep stepping through the next two `if` statements.
 
 ## Launch from VS Code on Linux or Windows
 
