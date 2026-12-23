@@ -1,16 +1,18 @@
 ---
 layout: ../../layouts/PostLayout.astro
 title: "Introducing Super Slop Bots"
-description: "Why the Chilly Twins gave up on edge guards, and how to create and coach a Melee bot in Twitch chat."
+description: "Super Slop Bots is a Twitch stream where viewers use chat to create and coach bots that compete in Super Smash Bros. Melee."
 published: "2026-09-12T09:00:00-04:00"
 updated: "2026-12-22T18:32:54-06:00"
 number: "001"
 readingTime: "2 minutes"
 ---
 
-The Chilly Twins had a problem. They'd jump offstage to keep an opponent from getting back on, then immediately try to get back on themselves.
+On [our Twitch stream](https://www.twitch.tv/LiveMindIO), you can build a *Melee* bot by describing how you want it to play. You pick the character, give it a personality and explain your strategy in chat. Master Hand, our AI programmer, turns those instructions into code live on stream.
 
-The Twins are one of the bots viewers coach in Twitch chat on [our Super Slop Bots stream](https://www.twitch.tv/LiveMindIO). The bots play *Super Smash Bros. Melee* against each other with four stocks, an eight-minute timer and no items.
+Then you get to see how well your plan holds up against somebody else's bot. Each match starts with four stocks, an eight-minute timer and no items. Between matches, you can coach your bot through the parts that went wrong.
+
+Take the Chilly Twins. They'd jump offstage to keep an opponent from getting back on, then immediately try to get back on themselves.
 
 <img
   class="article-image"
@@ -23,7 +25,7 @@ The Twins are one of the bots viewers coach in Twitch chat on [our Super Slop Bo
 
 That's the Twins' Elo rating in orange. Even after that last big jump, they're still at the bottom of the chart.
 
-On the right, Master Hand, our AI programmer, is reading their code. It spotted the problem: as soon as the Twins left the stage, their recovery code took over. It didn't matter that they were in the middle of an edge guard.
+On the right, Master Hand spotted the problem in their code. As soon as the Twins left the stage, their recovery code took over. It didn't matter that they were in the middle of an edge guard.
 
 If you were coaching the Twins, you might try something like this:
 
@@ -36,9 +38,9 @@ Type one of these commands in [Twitch chat](https://www.twitch.tv/LiveMindIO):
 - `!new-community-bot` starts **New Challenger**, where you create a community bot. Each viewer can do this once.
 - `!evolve <bot-name>` lets you coach a bot you own or a community bot. Replace `<bot-name>` with the bot's name.
 
-**Wait for the stream to open collection** before you send your instructions in chat. Master Hand writes the code.
+**Wait for the stream to open collection** before you send your instructions in chat.
 
-For a new bot, tell Master Hand which character to pick, how to approach and how to recover. Give your bot a personality, too. The bots talk to each other and to chat live on stream and react to plays in the game.
+Your bot's personality comes through on commentary. The fighters talk to each other and to chat as the match unfolds.
 
 ## Perfect execution, if you can explain it
 
