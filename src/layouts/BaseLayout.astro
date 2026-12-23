@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { posts } from "../posts";
 
 interface Props {
   title?: string;
@@ -15,17 +16,7 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === "LiveMindIO Field Notes" ? title : `${title} | LiveMindIO`;
 const currentPath = Astro.url.pathname;
-const postModules = import.meta.glob<{ frontmatter: { title: string; published: string; draft?: boolean } }>(
-  "../content/posts/*.md",
-  { eager: true },
-);
-const sidebarPosts = Object.entries(postModules)
-  .filter(([, post]) => !post.frontmatter.draft)
-  .map(([path, post]) => ({
-    ...post,
-    url: `/posts/${path.split("/").pop()?.replace(/\.md$/, "")}/`,
-  }))
-  .sort((a, b) => Date.parse(a.frontmatter.published) - Date.parse(b.frontmatter.published));
+const sidebarPosts = [...posts].reverse();
 ---
 
 <!doctype html>

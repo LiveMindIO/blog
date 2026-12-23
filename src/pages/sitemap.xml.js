@@ -1,8 +1,8 @@
+import { posts } from "../posts";
+
 export async function GET(context) {
-  const posts = Object.values(import.meta.glob("../content/posts/*.md", { eager: true }))
-    .filter((post) => !post.frontmatter.draft)
-    .map((post) => new URL(post.url, context.site).href);
-  const urls = [new URL("/", context.site).href, ...posts]
+  const urls = ["/", ...posts.map((post) => post.url)]
+    .map((path) => new URL(path, context.site).href)
     .map((url) => `  <url><loc>${url}</loc></url>`)
     .join("\n");
 

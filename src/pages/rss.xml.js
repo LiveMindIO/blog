@@ -1,10 +1,7 @@
 import rss from "@astrojs/rss";
+import { posts } from "../posts";
 
 export async function GET(context) {
-  const posts = Object.values(import.meta.glob("../content/posts/*.md", { eager: true }))
-    .filter((post) => !post.frontmatter.draft)
-    .sort((a, b) => Date.parse(b.frontmatter.published) - Date.parse(a.frontmatter.published));
-
   return rss({
     title: "LiveMindIO Field Notes",
     description: "Field notes on experimental media, audience interaction, and the systems behind them.",
