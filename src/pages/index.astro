@@ -1,25 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-interface PostModule {
-  frontmatter: {
-    title: string;
-    description: string;
-    published: string;
-    number: string;
-    readingTime: string;
-    draft?: boolean;
-  };
-}
+import { posts } from "../posts";
 
-const modules = import.meta.glob<PostModule>("../content/posts/*.md", { eager: true });
-const posts = Object.entries(modules)
-  .filter(([, post]) => !post.frontmatter.draft)
-  .map(([path, post]) => ({
-    ...post,
-    url: `/posts/${path.split("/").pop()?.replace(/\.md$/, "")}/`,
-  }))
-  .sort((a, b) => Date.parse(b.frontmatter.published) - Date.parse(a.frontmatter.published));
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" }).format(
     new Date(value),
