@@ -10,7 +10,7 @@ readingTime: "6 minutes"
 
 We can compile *Super Smash Bros. Melee* from source now. We can also open [the game's scene loop](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/gm/gmscene.c#L271-L347) and find a function called `gm_801A4D34` with a local variable called `temp_r25`.
 
-Those names are good enough for the compiler. We'd like to know what the code does.
+Those names are good enough for the compiler, but we'd like to know what the code does.
 
 The [`doldecomp/melee`](https://github.com/doldecomp/melee) community spent years reconstructing C source that compiles to the original machine code. We used that work to build [Super Slop Bots](/posts/introducing-super-slop-bots/). Thanks to [everyone who contributed](https://github.com/doldecomp/melee/graphs/contributors).
 
